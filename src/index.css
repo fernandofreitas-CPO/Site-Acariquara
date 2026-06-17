@@ -1,0 +1,190 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-display: 'Archivo Black', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+
+    /* Core brand from logo */
+    --background: 220 16% 12%;
+    --foreground: 210 20% 95%;
+    --card: 220 16% 9%;
+    --card-foreground: 210 20% 95%;
+    --popover: 220 16% 9%;
+    --popover-foreground: 210 20% 95%;
+    /* Primary = Cyan elétrico do logo */
+    --primary: 195 100% 45%;
+    --primary-foreground: 220 16% 6%;
+    --secondary: 220 16% 14%;
+    --secondary-foreground: 210 20% 95%;
+    --muted: 220 16% 17%;
+    --muted-foreground: 215 15% 60%;
+    /* Accent = Verde neon/lima do logo */
+    --accent: 87 100% 55%;
+    --accent-foreground: 220 16% 6%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 16% 20%;
+    --input: 220 16% 20%;
+    --ring: 195 100% 45%;
+    --chart-1: 195 100% 45%;
+    --chart-2: 87 100% 55%;
+    --chart-3: 215 15% 60%;
+    --chart-4: 210 20% 95%;
+    --chart-5: 195 100% 30%;
+    --radius: 0.5rem;
+    --sidebar-background: 220 16% 8%;
+    --sidebar-foreground: 210 20% 95%;
+    --sidebar-primary: 195 100% 45%;
+    --sidebar-primary-foreground: 220 16% 6%;
+    --sidebar-accent: 220 16% 14%;
+    --sidebar-accent-foreground: 210 20% 95%;
+    --sidebar-border: 220 16% 20%;
+    --sidebar-ring: 195 100% 45%;
+  }
+
+  .dark {
+    --background: 220 16% 12%;
+    --foreground: 210 20% 95%;
+    --card: 220 16% 9%;
+    --card-foreground: 210 20% 95%;
+    --popover: 220 16% 9%;
+    --popover-foreground: 210 20% 95%;
+    --primary: 195 100% 45%;
+    --primary-foreground: 220 16% 6%;
+    --secondary: 220 16% 14%;
+    --secondary-foreground: 210 20% 95%;
+    --muted: 220 16% 17%;
+    --muted-foreground: 215 15% 60%;
+    --accent: 87 100% 55%;
+    --accent-foreground: 220 16% 6%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 16% 20%;
+    --input: 220 16% 20%;
+    --ring: 195 100% 45%;
+    --chart-1: 195 100% 45%;
+    --chart-2: 87 100% 55%;
+    --chart-3: 215 15% 60%;
+    --chart-4: 210 20% 95%;
+    --chart-5: 195 100% 30%;
+    --sidebar-background: 220 16% 8%;
+    --sidebar-foreground: 210 20% 95%;
+    --sidebar-primary: 195 100% 45%;
+    --sidebar-primary-foreground: 220 16% 6%;
+    --sidebar-accent: 220 16% 14%;
+    --sidebar-accent-foreground: 210 20% 95%;
+    --sidebar-border: 220 16% 20%;
+    --sidebar-ring: 195 100% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0A0B;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4AF37;
+  border-radius: 3px;
+}
+
+/* Circuit board glow animation */
+@keyframes circuitPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* CRT scanline effect for terminal */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.crt-scanline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 0, 0.03) 2px,
+    rgba(0, 255, 0, 0.03) 4px
+  );
+  pointer-events: none;
+}
+
+/* Breathing glow — cyan from logo */
+@keyframes breathe {
+  0%, 100% { text-shadow: 0 0 20px rgba(0,180,216,0.4), 0 0 40px rgba(0,180,216,0.15); }
+  50% { text-shadow: 0 0 35px rgba(0,229,255,0.7), 0 0 70px rgba(127,255,0,0.2); }
+}
+
+.text-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+/* Counter tick */
+@keyframes tick {
+  0% { opacity: 0; transform: translateY(-4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.counter-tick {
+  animation: tick 0.15s ease-out;
+}
+
+/* Glassmorphism utility — tinted with brand slate */
+.glass {
+  background: rgba(21, 27, 39, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 180, 216, 0.12);
+}
+
+.glass-strong {
+  background: rgba(21, 27, 39, 0.82);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(0, 180, 216, 0.18);
+}
+
+.glass-soft {
+  background: rgba(9, 14, 26, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 229, 255, 0.12);
+}
+
+@keyframes heroPulse {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.02); opacity: 1; }
+}
+
+.hero-cta-pulse {
+  animation: heroPulse 3.5s ease-in-out infinite;
+}
+
+.text-gradient-hero {
+  background: linear-gradient(90deg, rgba(56, 217, 255, 1), rgba(170, 255, 121, 1));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

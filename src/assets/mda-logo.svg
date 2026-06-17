@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="160" y2="160">
+      <stop offset="0%" stop-color="#08101C" />
+      <stop offset="100%" stop-color="#0F1E2D" />
+    </linearGradient>
+    <linearGradient id="circuit" x1="50" y1="20" x2="150" y2="140">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="100%" stop-color="#7FFF00" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="32" fill="url(#bg)" />
+  <circle cx="80" cy="80" r="68" fill="#111827" fill-opacity="0.96" />
+  <path d="M34 80C34 44 54 24 80 24V44C60 44 46 58 46 80C46 102 60 116 80 116V136C54 136 34 116 34 80Z" fill="#3B2C1E" />
+  <path d="M80 20V40M80 30H106M108 34V54M100 44H124M140 52V72M128 60H140M132 66V78M132 86H110M100 86V98M100 104H82M82 104V124M74 114V124" stroke="url(#circuit)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 110L68 42L86 110H108L82 24L56 110Z" fill="none" stroke="#00E5FF" stroke-width="8" stroke-linejoin="round" />
+  <path d="M74 38L80 60L86 38" stroke="#7FFF00" stroke-width="4" stroke-linecap="round" />
+  <circle cx="80" cy="80" r="32" fill="#0A1622" fill-opacity="0.84" stroke="#00E5FF" stroke-width="2" />
+</svg>
