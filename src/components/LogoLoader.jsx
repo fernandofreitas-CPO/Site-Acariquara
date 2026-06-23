@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 
-export default function LogoLoader({ duration = 8000, onFinish }) {
+export default function LogoLoader({ duration = 4200, onFinish }) {
   const canvasRef = useRef(null);
   const rafRef    = useRef(null);
   const stateRef  = useRef({});
@@ -18,10 +18,12 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
     if (!canvas) return;
     const ctx  = canvas.getContext('2d');
     const wrap = canvas.parentElement;
-    let DPR = window.devicePixelRatio || 1;
+    const compactMedia = window.matchMedia('(max-width: 767px)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let DPR = 1;
 
     function resize() {
-      DPR = window.devicePixelRatio || 1;
+      DPR = Math.min(window.devicePixelRatio || 1, compactMedia.matches ? 1.2 : 1.6);
       const W = wrap.clientWidth;
       const H = wrap.clientHeight;
       canvas.width  = W * DPR;
@@ -31,7 +33,8 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
     resize();
-    window.addEventListener('resize', () => { resize(); rebuild(); });
+    const handleResize = () => { resize(); rebuild(); };
+    window.addEventListener('resize', handleResize);
 
     const getWH = () => ({ W: wrap.clientWidth, H: wrap.clientHeight });
 
@@ -57,7 +60,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
     }
 
     // ── Branches + Leaves ──────────────────────────────────────────────────
-    function makeBranches(cx, cy, H) {
+    function makeBranches(cx, cy, H, compact) {
       const trunkH = H * 0.46;
       const defs = [
         { t:0.32, angle:-58, len:88, level:2 },
@@ -98,7 +101,9 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
           });
         }
 
-        const leafCount = 5 + Math.floor(Math.random() * 7) + b.level * 3;
+        const leafBase = compact ? 3 : 5;
+        const leafSpread = compact ? 4 : 7;
+        const leafCount = leafBase + Math.floor(Math.random() * leafSpread) + b.level * (compact ? 2 : 3);
         for (let j = 0; j < leafCount; j++) {
           const lt = 0.35 + Math.random() * 0.65;
           leaves.push({
@@ -120,17 +125,17 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
     }
 
     // ── Circuits ───────────────────────────────────────────────────────────
-    function makeCircuits(cx, cy, H) {
+    function makeCircuits(cx, cy, H, compact) {
       const nodes = [
         { x:cx-95,  y:cy-180 }, { x:cx+85,  y:cy-165 },
         { x:cx-135, y:cy-88  }, { x:cx+125, y:cy-95  },
         { x:cx-62,  y:cy-245 }, { x:cx+58,  y:cy-255 },
         { x:cx,     y:cy-H*0.44 },
-      ];
+      ].slice(0, compact ? 5 : 7);
       const c = [];
       nodes.forEach((n, i) => {
         c.push({ type:'node', x:n.x, y:n.y, r:3.5+Math.random()*1.5, phase:Math.random()*Math.PI*2, idx:i });
-        const lines = 2 + Math.floor(Math.random() * 3);
+        const lines = compact ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 3);
         for (let l = 0; l < lines; l++) {
           const ang  = Math.random() * Math.PI * 2;
           const len  = 18 + Math.random() * 50;
@@ -165,12 +170,13 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
     // ── Rebuild on resize ──────────────────────────────────────────────────
     function rebuild() {
       const { W, H } = getWH();
+      const compact = W < 768;
       const cx = W / 2, cy = H * 0.68;
       stateRef.current = {
         cx, cy,
         roots:    makeRoots(cx, cy, W),
-        bl:       makeBranches(cx, cy, H),
-        circuits: makeCircuits(cx, cy, H),
+        bl:       makeBranches(cx, cy, H, compact),
+        circuits: makeCircuits(cx, cy, H, compact),
         trunkH:   H * 0.46,
         spores:   [],
         revealed: false,
@@ -180,12 +186,21 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
 
     // ── Main frame ─────────────────────────────────────────────────────────
     let startTime = null;
+    let lastFrame = 0;
+    const effectiveDuration = reduceMotion ? 900 : (compactMedia.matches ? Math.min(duration, 3000) : duration);
 
     function frame(ts) {
       if (!startTime) startTime = ts;
+      const frameInterval = compactMedia.matches ? 33 : 16;
+      if (ts - lastFrame < frameInterval) {
+        rafRef.current = requestAnimationFrame(frame);
+        return;
+      }
+      lastFrame = ts;
       const elapsed = ts - startTime;
-      const p = clamp(elapsed / duration, 0, 1);
+      const p = clamp(elapsed / effectiveDuration, 0, 1);
       const { W, H } = getWH();
+      const compact = W < 768;
       const s = stateRef.current;
       const { cx, cy, roots, bl: { branches, leaves }, circuits, trunkH } = s;
 
@@ -220,7 +235,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
         ctx.globalAlpha = t * 0.22;
         ctx.strokeStyle = `hsl(${r.hue},80%,62%)`;
         ctx.lineWidth   = r.w * 3.5;
-        ctx.filter      = 'blur(8px)';
+        ctx.filter      = compact ? 'blur(4px)' : 'blur(8px)';
         ctx.lineCap     = 'round';
         drawBezierPartial(r.p1, r.cp1, r.cp2, r.p2, t);
         ctx.filter = 'none';
@@ -239,7 +254,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
         ctx.restore();
 
         // spore spawn
-        if (Math.random() < 0.18 * t) {
+        if (Math.random() < (compact ? 0.07 : 0.18) * t) {
           const pt = bezPt(r.p1, r.cp1, r.cp2, r.p2, Math.random() * t);
           s.spores.push({ x:pt.x, y:pt.y, vx:(Math.random()-0.5)*0.8, vy:-0.4-Math.random()*0.7, alpha:0.9, r:1+Math.random()*1.2, hue:r.hue });
         }
@@ -254,7 +269,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
         // ambient glow
         ctx.save();
         ctx.globalAlpha = tt * 0.18;
-        ctx.filter      = 'blur(18px)';
+        ctx.filter      = compact ? 'blur(8px)' : 'blur(18px)';
         const tgg = ctx.createLinearGradient(cx, cy, cx, cy - curH);
         tgg.addColorStop(0, 'rgba(60,200,100,0.9)');
         tgg.addColorStop(1, 'rgba(30,160,80,0.3)');
@@ -302,7 +317,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
         }
 
         // data orbs
-        [0, 1, 2, 3].forEach(i => {
+        (compact ? [0, 1] : [0, 1, 2, 3]).forEach(i => {
           const speed = 0.55 + i * 0.18;
           const flowT = (elapsed * 0.001 * speed * tt) % 1;
           const fy    = cy - flowT * curH;
@@ -311,7 +326,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
             const col = i % 2 === 0 ? [0,255,140] : [80,210,255];
             ctx.beginPath();
             ctx.fillStyle   = `rgba(${col[0]},${col[1]},${col[2]},${0.85 * tt})`;
-            ctx.shadowBlur  = 14;
+            ctx.shadowBlur  = compact ? 6 : 14;
             ctx.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},0.8)`;
             ctx.arc(cx + (i - 1.5) * 2.5, fy, 2.2, 0, Math.PI * 2);
             ctx.fill();
@@ -335,7 +350,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
 
           ctx.save();
           ctx.globalAlpha = bt * 0.2;
-          ctx.filter      = 'blur(5px)';
+          ctx.filter      = compact ? 'blur(2px)' : 'blur(5px)';
           ctx.strokeStyle = 'rgba(60,200,90,0.8)';
           ctx.lineWidth   = b.w * 2.5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(b.sx, b.sy);
@@ -368,7 +383,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
           ctx.rotate(l.rot + wobble);
           ctx.scale(ls, ls);
           ctx.globalAlpha = l.alpha * ls;
-          ctx.shadowBlur  = 12 * ls;
+          ctx.shadowBlur  = (compact ? 5 : 12) * ls;
           ctx.shadowColor = `hsla(${l.hue},80%,65%,0.5)`;
           const rw = l.r * (1 + wobble * 0.5), rh = l.r * 0.55;
           ctx.beginPath(); ctx.ellipse(0, 0, rw, rh, 0, 0, Math.PI * 2);
@@ -391,7 +406,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
           if (c.type === 'node') {
             const pulse = 0.75 + Math.sin(elapsed * 0.003 + c.phase) * 0.25;
             const r2    = c.r * pulse * easeOut5(bloomP);
-            ctx.shadowBlur  = 16;
+            ctx.shadowBlur  = compact ? 6 : 16;
             ctx.shadowColor = (ci % 3 === 0) ? '#00ff88' : '#00ccff';
             ctx.fillStyle   = (ci % 3 === 0) ? '#00e070' : (ci % 3 === 1) ? '#00b8f0' : '#88ff44';
             ctx.beginPath(); ctx.arc(c.x, c.y, r2, 0, Math.PI * 2); ctx.fill();
@@ -402,7 +417,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
             const isGreen = ci % 2 === 0;
             ctx.strokeStyle = isGreen ? 'rgba(0,220,110,0.55)' : 'rgba(0,190,240,0.48)';
             ctx.lineWidth   = 0.75;
-            ctx.shadowBlur  = 6;
+            ctx.shadowBlur  = compact ? 2 : 6;
             ctx.shadowColor = isGreen ? '#00ff88' : '#00ccff';
             ctx.beginPath();
             ctx.moveTo(c.x1, c.y1); ctx.lineTo(mx, c.y1); ctx.lineTo(mx, y2); ctx.lineTo(x2, y2);
@@ -411,7 +426,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
               const sf = easeOut3((t3 - 0.75) / 0.25);
               ctx.beginPath();
               ctx.fillStyle   = isGreen ? '#00e070' : '#00b8f0';
-              ctx.shadowBlur  = 10;
+              ctx.shadowBlur  = compact ? 4 : 10;
               ctx.arc(x2, y2, 2.5 * sf, 0, Math.PI * 2); ctx.fill();
             }
           }
@@ -419,13 +434,13 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
         });
 
         // floating binary bits
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < (compact ? 4 : 10); i++) {
           const bt2 = ((elapsed * 0.00065 + i * 0.13) % 1);
           ctx.save();
           ctx.globalAlpha = bloomP * (1 - bt2 * bt2) * 0.7;
           const col = i % 3 === 0 ? '#00ff96' : i % 3 === 1 ? '#00ccff' : '#7fff44';
           ctx.fillStyle   = col;
-          ctx.shadowBlur  = 8;
+          ctx.shadowBlur  = compact ? 3 : 8;
           ctx.shadowColor = col;
           ctx.font        = 'bold 9px "Courier New"';
           const side = i % 2 === 0 ? -1 : 1;
@@ -444,7 +459,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
         ctx.globalAlpha = sp.alpha;
         ctx.beginPath();
         ctx.fillStyle   = `hsl(${sp.hue},90%,70%)`;
-        ctx.shadowBlur  = 8;
+        ctx.shadowBlur  = compact ? 3 : 8;
         ctx.shadowColor = `hsl(${sp.hue},90%,70%)`;
         ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
@@ -472,8 +487,8 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
       if (p > 0.72 && !s.revealed) {
         s.revealed = true;
         if (brandRef.current)   { brandRef.current.style.opacity   = '1'; brandRef.current.style.transform   = 'translateY(0)'; }
-        if (taglineRef.current) setTimeout(() => { taglineRef.current.style.opacity = '1'; }, 400);
-        if (codeRef.current)    setTimeout(() => { codeRef.current.style.opacity    = '1'; }, 700);
+        if (taglineRef.current) setTimeout(() => { taglineRef.current.style.opacity = '1'; }, compact ? 140 : 400);
+        if (codeRef.current)    setTimeout(() => { codeRef.current.style.opacity    = '1'; }, compact ? 240 : 700);
       }
 
       if (p < 1) {
@@ -487,7 +502,7 @@ export default function LogoLoader({ duration = 8000, onFinish }) {
 
     return () => {
       cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('resize', rebuild);
+      window.removeEventListener('resize', handleResize);
     };
   }, [duration, onFinish]);
 

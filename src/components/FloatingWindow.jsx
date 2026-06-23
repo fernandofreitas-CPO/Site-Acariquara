@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'motion/react';
 import { Minus, Square, X } from 'lucide-react';
+import { easeOutExpo, reduceMotionVariant } from '@/lib/motion';
 
 export default function FloatingWindow({
   title = 'window',
@@ -8,18 +9,19 @@ export default function FloatingWindow({
   delay = 0,
   floating = true,
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 40 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      initial={reduceMotionVariant(shouldReduceMotion, { opacity: 0, scale: 0.96, y: 28 })}
+      whileInView={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '-50px' }}
       transition={{
-        type: 'spring',
-        stiffness: 100,
-        damping: 20,
+        duration: 0.54,
+        ease: easeOutExpo,
         delay,
       }}
-      whileHover={floating ? { y: -4, transition: { duration: 0.3 } } : undefined}
+      whileHover={!shouldReduceMotion && floating ? { y: -4, transition: { duration: 0.26, ease: easeOutExpo } } : undefined}
       className={`glass-strong rounded-xl overflow-hidden shadow-[0_8px_48px_rgba(0,0,0,0.6)] ${className}`}
     >
       {/* Title bar */}

@@ -1,7 +1,9 @@
 import { useRef, useEffect, useCallback } from 'react';
 
 const PARTICLE_COUNT = 80;
+const MOBILE_PARTICLE_COUNT = 34;
 const CONNECTION_DISTANCE = 150;
+const MOBILE_CONNECTION_DISTANCE = 105;
 const MOUSE_RADIUS = 200;
 
 export default function ParticleBackground() {
@@ -10,9 +12,9 @@ export default function ParticleBackground() {
   const particlesRef = useRef([]);
   const animFrameRef = useRef();
 
-  const initParticles = useCallback((w, h) => {
+  const initParticles = useCallback((w, h, count) => {
     const particles = [];
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
+    for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -28,18 +30,23 @@ export default function ParticleBackground() {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     let w, h;
+    let compact = window.innerWidth < 768;
+    let lastFrame = 0;
 
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      const pixelRatio = window.devicePixelRatio || 1;
+      compact = w < 768;
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, compact ? 1.2 : 1.6);
       canvas.width = w * pixelRatio;
       canvas.height = h * pixelRatio;
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       if (particlesRef.current.length === 0) {
-        particlesRef.current = initParticles(w, h);
+        particlesRef.current = initParticles(w, h, compact ? MOBILE_PARTICLE_COUNT : PARTICLE_COUNT);
+      } else if (compact && particlesRef.current.length > MOBILE_PARTICLE_COUNT) {
+        particlesRef.current = particlesRef.current.slice(0, MOBILE_PARTICLE_COUNT);
       }
     };
 
@@ -53,10 +60,17 @@ export default function ParticleBackground() {
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const animate = () => {
+    const animate = (ts = 0) => {
+      const frameInterval = compact ? 33 : 16;
+      if (ts - lastFrame < frameInterval) {
+        animFrameRef.current = requestAnimationFrame(animate);
+        return;
+      }
+      lastFrame = ts;
       ctx.clearRect(0, 0, w, h);
       const particles = particlesRef.current;
       const mouse = mouseRef.current;
+      const connectionDistance = compact ? MOBILE_CONNECTION_DISTANCE : CONNECTION_DISTANCE;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -95,8 +109,8 @@ export default function ParticleBackground() {
           const dx = p.x - q.x;
           const dy = p.y - q.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < CONNECTION_DISTANCE) {
-            const lineAlpha = (1 - dist / CONNECTION_DISTANCE) * 0.15;
+          if (dist < connectionDistance) {
+            const lineAlpha = (1 - dist / connectionDistance) * (compact ? 0.1 : 0.15);
             const midX = (p.x + q.x) / 2;
             const midY = (p.y + q.y) / 2;
             const dxmid = mouse.x - midX;

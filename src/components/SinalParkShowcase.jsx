@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Monitor, Zap, Database, Globe, Server, Play, Pause } from 'lucide-react';
 
 export default function SinalParkShowcase({ isOpen, onClose, caseData }) {

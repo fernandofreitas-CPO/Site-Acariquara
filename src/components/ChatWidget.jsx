@@ -368,7 +368,7 @@ function TypingDots() {
 /* ─────────────────────────────────────────────
    CHAT WIDGET
 ───────────────────────────────────────────── */
-function ChatWidget() {
+export default function ChatWidget() {
   const [open, setOpen]         = useState(false);
   const [input, setInput]       = useState("");
   const [messages, setMessages] = useState([
@@ -659,53 +659,3 @@ function ChatWidget() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   DEMO PAGE WRAPPER
-───────────────────────────────────────────── */
-export default function App() {
-  return (
-    <div style={{
-      width: "100vw", height: "100vh", overflow: "hidden", position: "relative",
-      background: "radial-gradient(ellipse at 30% 40%, #0a1a2e 0%, #060c18 60%, #030810 100%)",
-      fontFamily: "sans-serif",
-    }}>
-      {/* Grid overlay */}
-      <svg
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.045 }}
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <pattern id="pg" width="44" height="44" patternUnits="userSpaceOnUse">
-            <path d="M44 0L0 0 0 44" fill="none" stroke="#00e5ff" strokeWidth="0.4" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#pg)" />
-      </svg>
-
-      {/* Hero text */}
-      <div style={{
-        position: "absolute", top: "50%", left: "50%",
-        transform: "translate(-50%, -50%)",
-        textAlign: "center", pointerEvents: "none", userSelect: "none",
-      }}>
-        <div style={{
-          fontFamily: '"Courier New",monospace',
-          color: "rgba(0,200,235,0.1)", fontSize: "clamp(32px,7vw,80px)",
-          fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.1,
-        }}>
-          ACARIQUARA<br />TECH
-        </div>
-        <div style={{
-          fontFamily: "Georgia,serif",
-          color: "rgba(0,200,235,0.065)", fontSize: 13,
-          marginTop: 12, letterSpacing: "0.28em", textTransform: "uppercase",
-        }}>
-          Assistente IA disponível
-        </div>
-      </div>
-
-      {/* The widget */}
-      <ChatWidget />
-    </div>
-  );
-}

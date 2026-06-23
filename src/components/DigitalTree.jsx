@@ -1,394 +1,271 @@
 import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
 
-// Branch node definition for the tree structure
-const TRUNK_X = 0.5;
-const TRUNK_BOTTOM = 1.05;
-const TRUNK_TOP = 0.38;
+const crownPalette = ['#7fd35b', '#57b848', '#3f9842', '#2d7f3a', '#1d5b2f'];
+const barkPalette = ['#7d4a25', '#5f361d', '#3d2518'];
 
-// Tree branches (normalized 0-1 coords)
 const branches = [
-  // Main trunk
-  { x1: 0.5, y1: 1.05, x2: 0.5, y2: 0.38, width: 18, alpha: 1 },
-  // Left main
-  { x1: 0.5, y1: 0.52, x2: 0.2, y2: 0.12, width: 10, alpha: 0.95 },
-  { x1: 0.5, y1: 0.52, x2: 0.32, y2: 0.06, width: 8, alpha: 0.9 },
-  // Right main
-  { x1: 0.5, y1: 0.52, x2: 0.8, y2: 0.12, width: 10, alpha: 0.95 },
-  { x1: 0.5, y1: 0.52, x2: 0.68, y2: 0.06, width: 8, alpha: 0.9 },
-  // Center top
-  { x1: 0.5, y1: 0.38, x2: 0.5, y2: 0.0, width: 7, alpha: 0.85 },
-  // Sub-left
-  { x1: 0.2, y1: 0.12, x2: 0.08, y2: -0.05, width: 5, alpha: 0.8 },
-  { x1: 0.2, y1: 0.12, x2: 0.14, y2: -0.06, width: 4, alpha: 0.75 },
-  // Sub-right
-  { x1: 0.8, y1: 0.12, x2: 0.92, y2: -0.05, width: 5, alpha: 0.8 },
-  { x1: 0.8, y1: 0.12, x2: 0.86, y2: -0.06, width: 4, alpha: 0.75 },
-  // Extra branches
-  { x1: 0.32, y1: 0.06, x2: 0.24, y2: -0.08, width: 3, alpha: 0.7 },
-  { x1: 0.68, y1: 0.06, x2: 0.76, y2: -0.08, width: 3, alpha: 0.7 },
+  { points: [[-0.08, -0.72, 0], [-0.03, -0.22, 0.02], [0.08, 0.28, -0.02], [0.0, 0.72, 0]], r1: 0.21, r2: 0.13, color: 0 },
+  { points: [[0.0, 0.45, 0], [-0.18, 0.65, 0.02], [-0.48, 0.9, 0.06], [-0.86, 1.2, 0.07]], r1: 0.11, r2: 0.052, color: 1 },
+  { points: [[0.04, 0.56, 0], [0.22, 0.72, -0.02], [0.52, 0.96, -0.05], [0.86, 1.22, -0.04]], r1: 0.11, r2: 0.052, color: 1 },
+  { points: [[-0.02, 0.78, 0], [-0.14, 1.02, -0.04], [-0.28, 1.28, -0.08], [-0.48, 1.58, -0.09]], r1: 0.08, r2: 0.038, color: 2 },
+  { points: [[0.08, 0.82, 0], [0.2, 1.06, 0.04], [0.32, 1.34, 0.08], [0.48, 1.62, 0.09]], r1: 0.08, r2: 0.038, color: 2 },
+  { points: [[0.02, 0.82, 0], [-0.04, 1.14, 0.02], [0.06, 1.46, -0.02], [0.02, 1.82, 0]], r1: 0.075, r2: 0.034, color: 2 },
+  { points: [[-0.56, 1.02, 0.04], [-0.72, 1.16, 0.06], [-0.92, 1.3, 0.06], [-1.12, 1.45, 0.05]], r1: 0.05, r2: 0.024, color: 2 },
+  { points: [[0.58, 1.04, -0.02], [0.74, 1.18, -0.04], [0.92, 1.32, -0.05], [1.12, 1.48, -0.04]], r1: 0.05, r2: 0.024, color: 2 },
+  { points: [[-0.34, 1.38, -0.05], [-0.46, 1.54, -0.07], [-0.62, 1.7, -0.09], [-0.8, 1.88, -0.1]], r1: 0.04, r2: 0.019, color: 1 },
+  { points: [[0.34, 1.4, 0.05], [0.48, 1.56, 0.07], [0.64, 1.72, 0.09], [0.84, 1.9, 0.1]], r1: 0.04, r2: 0.019, color: 1 },
 ];
 
-// Root paths spreading from the bottom
-const roots = [
-  { x1: 0.5, y1: 1.0, x2: 0.08, y2: 1.18, width: 9, alpha: 0.9 },
-  { x1: 0.5, y1: 1.0, x2: 0.22, y2: 1.22, width: 7, alpha: 0.85 },
-  { x1: 0.5, y1: 1.0, x2: 0.36, y2: 1.25, width: 6, alpha: 0.8 },
-  { x1: 0.5, y1: 1.0, x2: 0.62, y2: 1.24, width: 6, alpha: 0.8 },
-  { x1: 0.5, y1: 1.0, x2: 0.76, y2: 1.21, width: 7, alpha: 0.85 },
-  { x1: 0.5, y1: 1.0, x2: 0.92, y2: 1.17, width: 9, alpha: 0.9 },
-  // Sub-roots
-  { x1: 0.08, y1: 1.18, x2: 0.0, y2: 1.28, width: 4, alpha: 0.65 },
-  { x1: 0.22, y1: 1.22, x2: 0.12, y2: 1.32, width: 3, alpha: 0.6 },
-  { x1: 0.92, y1: 1.17, x2: 1.0, y2: 1.27, width: 4, alpha: 0.65 },
-  { x1: 0.76, y1: 1.21, x2: 0.86, y2: 1.31, width: 3, alpha: 0.6 },
+const branchJoints = [
+  { position: [0.04, 0.46, 0], scale: [0.2, 0.16, 0.16], color: 0 },
+  { position: [0.06, 0.7, 0], scale: [0.17, 0.14, 0.14], color: 0 },
+  { position: [0.02, 0.86, 0], scale: [0.13, 0.11, 0.11], color: 1 },
+  { position: [-0.58, 1.08, 0.05], scale: [0.08, 0.065, 0.065], color: 1 },
+  { position: [0.58, 1.1, -0.03], scale: [0.08, 0.065, 0.065], color: 1 },
+  { position: [-0.34, 1.4, -0.05], scale: [0.06, 0.05, 0.05], color: 2 },
+  { position: [0.34, 1.42, 0.05], scale: [0.06, 0.05, 0.05], color: 2 },
 ];
 
-// Particles flowing along the branches
-class Particle {
-  constructor(canvas) {
-    this.reset(canvas);
+const crowns = [
+  { position: [-1.1, 1.58, 0.03], scale: [0.62, 0.5, 0.48], color: 0 },
+  { position: [-0.72, 1.82, -0.06], scale: [0.62, 0.55, 0.5], color: 1 },
+  { position: [-0.35, 1.72, 0.08], scale: [0.58, 0.52, 0.46], color: 2 },
+  { position: [0.02, 2.02, 0.02], scale: [0.72, 0.62, 0.56], color: 0 },
+  { position: [0.44, 1.76, -0.06], scale: [0.58, 0.52, 0.46], color: 1 },
+  { position: [0.82, 1.86, 0.08], scale: [0.62, 0.55, 0.5], color: 2 },
+  { position: [1.16, 1.6, -0.02], scale: [0.64, 0.5, 0.48], color: 0 },
+  { position: [-0.9, 1.22, 0.08], scale: [0.48, 0.42, 0.38], color: 3 },
+  { position: [-0.32, 1.28, -0.08], scale: [0.48, 0.42, 0.38], color: 4 },
+  { position: [0.34, 1.32, 0.08], scale: [0.5, 0.42, 0.38], color: 3 },
+  { position: [0.96, 1.24, -0.06], scale: [0.48, 0.42, 0.38], color: 4 },
+  { position: [0.0, 1.48, 0.14], scale: [0.58, 0.46, 0.42], color: 1 },
+];
+
+function createBranch({ points, r1, r2, color }, materials) {
+  const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)));
+  const group = new THREE.Group();
+  const segments = 7;
+
+  for (let i = 0; i < segments; i += 1) {
+    const t1 = i / segments;
+    const t2 = (i + 1) / segments;
+    const start = curve.getPoint(t1);
+    const end = curve.getPoint(t2);
+    const direction = end.clone().sub(start);
+    const length = direction.length() * 1.1;
+    const radiusStart = THREE.MathUtils.lerp(r1, r2, t1);
+    const radiusEnd = THREE.MathUtils.lerp(r1, r2, t2);
+    const geometry = new THREE.CylinderGeometry(radiusEnd, radiusStart, length, 7, 1, false);
+    const mesh = new THREE.Mesh(geometry, materials[color]);
+
+    mesh.position.copy(start).add(end).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
   }
-  reset(canvas) {
-    // Start near trunk center
-    this.x = canvas.width * 0.5 + (Math.random() - 0.5) * 24;
-    this.y = canvas.height * 0.75 + Math.random() * 88;
-    // Pick a random branch direction
-    const allPaths = [...branches, ...roots];
-    this.path = allPaths[Math.floor(Math.random() * allPaths.length)];
-    this.progress = Math.random();
-    this.speed = 0.0025 + Math.random() * 0.0065;
-    this.size = 1.2 + Math.random() * 2;
-    this.isCyan = Math.random() > 0.45;
-    this.alpha = 0.55 + Math.random() * 0.45;
-    this.glow = Math.random() > 0.55;
-    this.twist = Math.random() * Math.PI * 2;
-    this.drift = (Math.random() - 0.5) * 0.25;
-    this.canvas = canvas;
-  }
-  update() {
-    this.progress += this.speed * (0.95 + 0.1 * Math.sin(Date.now() * 0.002 + this.twist));
-    if (this.progress >= 1) this.reset(this.canvas);
-  }
-  draw(ctx) {
-    const p = this.path;
-    const w = this.canvas.width;
-    const h = this.canvas.height;
-    const sway = Math.sin(this.progress * Math.PI * 2 + Date.now() * 0.001) * 3.5;
-    const x = (p.x1 + (p.x2 - p.x1) * this.progress) * w + sway + this.drift * 12;
-    const y = (p.y1 + (p.y2 - p.y1) * this.progress) * h;
-    const color = this.isCyan ? '0,229,255' : '127,255,0';
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    if (this.glow) {
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = this.isCyan ? '#00E5FF' : '#7FFF00';
-    }
-    ctx.globalAlpha = this.alpha * (0.45 + 0.45 * Math.sin(Date.now() * 0.004 + this.progress * 12));
-    ctx.fillStyle = `rgba(${color},1)`;
-    ctx.beginPath();
-    ctx.arc(x, y, this.size, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    ctx.globalCompositeOperation = 'source-over';
-  }
+
+  return group;
+}
+
+function createBranchJoint({ position, scale, color }, materials, index) {
+  const geometry = new THREE.DodecahedronGeometry(1, 0);
+  const mesh = new THREE.Mesh(geometry, materials[color]);
+
+  mesh.position.set(...position);
+  mesh.scale.set(...scale);
+  mesh.rotation.set(index * 0.4, index * 0.7, index * 0.25);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function createCrown({ position, scale, color }, materials, index) {
+  const geometry = index % 2 === 0
+    ? new THREE.DodecahedronGeometry(1, 0)
+    : new THREE.IcosahedronGeometry(1, 0);
+  const mesh = new THREE.Mesh(geometry, materials[color]);
+
+  mesh.position.set(...position);
+  mesh.scale.set(...scale);
+  mesh.rotation.set(index * 0.37, index * 0.61, index * 0.23);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function createLogoPlaque(texture) {
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const group = new THREE.Group();
+  const backing = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.34, 0.025),
+    new THREE.MeshStandardMaterial({
+      color: '#162725',
+      roughness: 0.75,
+      metalness: 0.05,
+    })
+  );
+  const mark = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.3, 0.3),
+    new THREE.MeshStandardMaterial({
+      map: texture,
+      transparent: true,
+      roughness: 0.68,
+      metalness: 0.04,
+      emissive: '#001a22',
+      emissiveIntensity: 0.18,
+    })
+  );
+
+  mark.position.z = 0.014;
+  group.add(backing, mark);
+  group.position.set(0.02, -0.28, 0.218);
+  group.rotation.x = -0.04;
+  return group;
 }
 
 export default function DigitalTree({ logoUrl }) {
-  const canvasRef = useRef(null);
-  const particlesRef = useRef([]);
-  const frameRef = useRef(null);
-  const logoRef = useRef(null);
+  const mountRef = useRef(null);
 
   useEffect(() => {
-    if (logoUrl) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = logoUrl;
-      img.onload = () => { logoRef.current = img; };
+    const mount = mountRef.current;
+    const scene = new THREE.Scene();
+    let renderer;
+    const compactMedia = window.matchMedia('(max-width: 767px)');
+    const compact = compactMedia.matches;
+
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: 'high-performance' });
+    } catch {
+      return undefined;
     }
-  }, [logoUrl]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    const tree = new THREE.Group();
+    const clock = new THREE.Clock();
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const barkMaterials = barkPalette.map((color) => new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.88,
+      metalness: 0,
+      flatShading: true,
+    }));
+    const crownMaterials = crownPalette.map((color) => new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.72,
+      metalness: 0,
+      flatShading: true,
+    }));
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.15 : 1.6));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.95;
+    renderer.shadowMap.enabled = !compact;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    mount.appendChild(renderer.domElement);
+
+    camera.position.set(0.12, 0.78, 5.8);
+    camera.lookAt(0.18, 0.9, 0);
+
+    scene.add(new THREE.AmbientLight('#dfffdc', 0.9));
+
+    const keyLight = new THREE.DirectionalLight('#fff0cf', 2.7);
+    keyLight.position.set(-3.6, 4.8, 4.2);
+    keyLight.castShadow = !compact;
+    keyLight.shadow.mapSize.width = compact ? 512 : 1024;
+    keyLight.shadow.mapSize.height = compact ? 512 : 1024;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight('#4fe7ff', 0.55);
+    rimLight.position.set(3.6, 2.4, 2.8);
+    scene.add(rimLight);
+
+    branches.forEach((branch) => {
+      tree.add(createBranch(branch, barkMaterials));
+    });
+
+    branchJoints.forEach((joint, index) => {
+      tree.add(createBranchJoint(joint, barkMaterials, index));
+    });
+
+    crowns.forEach((crown, index) => {
+      tree.add(createCrown(crown, crownMaterials, index));
+    });
+
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(1.55, 9),
+      new THREE.MeshStandardMaterial({
+        color: '#173321',
+        roughness: 0.9,
+        transparent: true,
+        opacity: 0.42,
+        flatShading: true,
+      })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.73;
+    ground.receiveShadow = true;
+    tree.add(ground);
+
+    if (logoUrl) {
+      new THREE.TextureLoader().load(logoUrl, (texture) => {
+        tree.add(createLogoPlaque(texture));
+      });
+    }
+
+    tree.position.set(1.92, -0.28, 0);
+    tree.scale.setScalar(1.15);
+    tree.rotation.y = -0.18;
+    scene.add(tree);
 
     const resize = () => {
-      const pixelRatio = window.devicePixelRatio || 1;
-      canvas.width = canvas.offsetWidth * pixelRatio;
-      canvas.height = canvas.offsetHeight * pixelRatio;
-      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      // Re-init particles for a smoother, faster animation
-      particlesRef.current = Array.from({ length: 54 }, () => new Particle({
-        width: canvas.offsetWidth,
-        height: canvas.offsetHeight,
-      }));
+      const { clientWidth, clientHeight } = mount;
+      renderer.setSize(clientWidth, clientHeight, false);
+      camera.aspect = clientWidth / clientHeight;
+      camera.updateProjectionMatrix();
+
+      const mobile = clientWidth < 768;
+      tree.position.x = mobile ? 0.28 : 1.92;
+      tree.position.y = mobile ? -0.38 : -0.28;
+      tree.scale.setScalar(mobile ? 0.82 : 1.15);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.6));
     };
+
+    let lastRender = 0;
+    const animate = () => {
+      const elapsed = clock.getElapsedTime();
+      if (compact && elapsed - lastRender < 1 / 30) return;
+      lastRender = elapsed;
+      if (!reduceMotion) {
+        tree.rotation.y = -0.18 + Math.sin(elapsed * 0.35) * 0.035;
+      }
+      renderer.render(scene, camera);
+    };
+
     resize();
     window.addEventListener('resize', resize);
-
-    const drawBranch = (path, time) => {
-      const w = canvas.offsetWidth;
-      const h = canvas.offsetHeight;
-      const x1 = path.x1 * w, y1 = path.y1 * h;
-      const x2 = path.x2 * w, y2 = path.y2 * h;
-      const isRoot = roots.includes(path);
-      const pulse = 0.72 + 0.28 * Math.sin(time * 0.0012 + path.x1 * 12 + (isRoot ? 0.8 : 0));
-      const accent = isRoot ? '255,98,98' : '127,255,0';
-      const mainColor = isRoot ? '255,160,160' : '0,229,255';
-      const glowColor = isRoot ? '#FF5A6A' : '#00E5FF';
-
-      // Soft glow base
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.strokeStyle = `rgba(${isRoot ? '120,25,25' : '0,180,216'},${0.12 * pulse * path.alpha})`;
-      ctx.lineWidth = path.width * 3.6;
-      ctx.lineCap = 'round';
-      ctx.shadowBlur = isRoot ? 24 : 38;
-      ctx.shadowColor = isRoot ? '#912E33' : '#00B4D8';
-      ctx.stroke();
-      ctx.restore();
-
-      // Secondary glow
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.strokeStyle = `rgba(${accent},${0.22 * pulse * path.alpha})`;
-      ctx.lineWidth = path.width * 1.5;
-      ctx.lineCap = 'round';
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = glowColor;
-      ctx.stroke();
-      ctx.restore();
-
-      // Core line
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.strokeStyle = `rgba(${mainColor},${0.65 * pulse * path.alpha})`;
-      ctx.lineWidth = path.width * (isRoot ? 0.55 : 0.42);
-      ctx.lineCap = 'round';
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = glowColor;
-      ctx.stroke();
-      ctx.restore();
-
-      // Neon accent edge
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.strokeStyle = `rgba(${accent},${0.22 * pulse * path.alpha})`;
-      ctx.lineWidth = path.width * 0.18;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.restore();
-
-      if (isRoot) {
-        const progress = (Math.sin(time * 0.002 + path.x1 * 5) + 1) / 2;
-        const pulseX = x1 + (x2 - x1) * progress;
-        const pulseY = y1 + (y2 - y1) * progress;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(pulseX, pulseY, path.width * 0.9, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,120,120,${0.55 + 0.25 * Math.sin(time * 0.007)})`;
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = '#FF758F';
-        ctx.fill();
-        ctx.restore();
-      }
-    };
-
-    const drawLogo = (time) => {
-      const w = canvas.offsetWidth;
-      const h = canvas.offsetHeight;
-      const cx = w * 0.5;
-      const cy = h * 0.52;
-      const r = Math.min(w, h) * 0.11;
-      const angle = time * 0.0012;
-      const cosA = Math.cos(angle);
-      const widthScale = 0.3 + 0.7 * Math.abs(cosA);
-      const glow = 0.92 + 0.06 * Math.sin(time * 0.0024);
-      const edgeAlpha = 0.18 + 0.1 * Math.abs(cosA);
-      const backFace = cosA < 0;
-
-      // Outer glow ring
-      ctx.save();
-      const grad = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.4);
-      grad.addColorStop(0, `rgba(0,229,255,${0.22 * glow})`);
-      grad.addColorStop(0.4, `rgba(127,255,0,${0.12 * glow})`);
-      grad.addColorStop(0.85, `rgba(255,255,255,0.02)`);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Coin body
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(widthScale, 1);
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fillStyle = backFace ? `rgba(18, 18, 27, 0.95)` : `rgba(10, 20, 35, 0.95)`;
-      ctx.shadowBlur = 18 * glow;
-      ctx.shadowColor = '#00E5FF';
-      ctx.fill();
-      ctx.restore();
-
-      if (logoRef.current) {
-        // Draw logo on both faces but adjust shading for back face
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(widthScale, 1);
-
-        // backFace shading overlay
-        if (backFace) {
-          // Back face: render the exact logo clipped to the coin circle
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
-          ctx.clip();
-          // Draw the same image as front but slightly dimmed to suggest shading
-          ctx.globalAlpha = 0.92;
-          ctx.drawImage(logoRef.current, -r * 0.94, -r * 0.94, r * 1.88, r * 1.88);
-          // subtle dark overlay for back-face shading
-          ctx.fillStyle = 'rgba(2,6,10,0.18)';
-          ctx.fill();
-          // inner rim highlight
-          ctx.beginPath();
-          ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-          ctx.restore();
-        } else {
-          // front face: draw logo normally with specular highlight
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.drawImage(logoRef.current, -r * 0.94, -r * 0.94, r * 1.88, r * 1.88);
-
-          // specular highlight
-          const spec = ctx.createLinearGradient(-r, -r, r, -r * 0.2);
-          spec.addColorStop(0, 'rgba(255,255,255,0.14)');
-          spec.addColorStop(0.5, 'rgba(255,255,255,0.06)');
-          spec.addColorStop(1, 'rgba(255,255,255,0.0)');
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.fillStyle = spec;
-          ctx.beginPath();
-          ctx.ellipse(-r * 0.12, -r * 0.32, r * 0.7, r * 0.26, -0.35, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.restore();
-        }
-
-        ctx.restore();
-      }
-
-      // Coin rim edge
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, (r + 4) * widthScale, r + 4, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255,255,255,${edgeAlpha * glow})`;
-      ctx.lineWidth = 3.2;
-      ctx.shadowBlur = 14 * glow;
-      ctx.shadowColor = '#E7F7FF';
-      ctx.stroke();
-      ctx.restore();
-
-      // Moving edge detail
-      ctx.save();
-      ctx.beginPath();
-      ctx.setLineDash([6, 18]);
-      ctx.lineDashOffset = -(time * 0.03);
-      ctx.strokeStyle = `rgba(255,255,255,${0.18 * glow})`;
-      ctx.lineWidth = 1.8;
-      ctx.ellipse(cx, cy, (r + 1.8) * widthScale, r + 1.8, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Neon halo ring
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, (r + 8.4) * widthScale, r + 8.4, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(127,255,0,${0.28 * glow})`;
-      ctx.lineWidth = 1.4;
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = '#7FFF00';
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    const drawRootPulse = (path, time) => {
-      const w = canvas.offsetWidth;
-      const h = canvas.offsetHeight;
-      const x1 = path.x1 * w;
-      const y1 = path.y1 * h;
-      const x2 = path.x2 * w;
-      const y2 = path.y2 * h;
-      const progress = ((time * 0.0013 + path.x1 * 1.4) % 1);
-      const px = x1 + (x2 - x1) * progress;
-      const py = y1 + (y2 - y1) * progress;
-      const pulseSize = 2.6 + 2.2 * Math.sin(time * 0.006 + path.x1 * 4);
-      const alpha = 0.45 + 0.35 * Math.sin(time * 0.008 + path.x1 * 5);
-
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.beginPath();
-      ctx.arc(px, py, pulseSize, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,120,120,${alpha})`;
-      ctx.shadowBlur = 16;
-      ctx.shadowColor = '#FF9CA8';
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const animate = () => {
-      const time = Date.now();
-      const w = canvas.offsetWidth;
-      const h = canvas.offsetHeight;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Draw all branches and roots
-      [...branches, ...roots].forEach(b => drawBranch(b, time));
-
-      // Pulse flow along the roots
-      roots.forEach((root) => drawRootPulse(root, time));
-
-      // Update and draw particles
-      const fakeCanvas = { width: w, height: h };
-      particlesRef.current.forEach(p => {
-        p.canvas = fakeCanvas;
-        p.update();
-        p.draw(ctx);
-      });
-
-      // Draw logo
-      drawLogo(time);
-
-      frameRef.current = requestAnimationFrame(animate);
-    };
-
-    animate();
+    renderer.setAnimationLoop(animate);
 
     return () => {
       window.removeEventListener('resize', resize);
-      cancelAnimationFrame(frameRef.current);
+      renderer.setAnimationLoop(null);
+      scene.traverse((object) => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) {
+          if (Array.isArray(object.material)) {
+            object.material.forEach((material) => material.dispose());
+          } else {
+            object.material.dispose();
+          }
+        }
+      });
+      renderer.dispose();
+      if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement);
     };
-  }, []);
+  }, [logoUrl]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      style={{ opacity: 0.92 }}
-    />
-  );
+  return <div ref={mountRef} className="absolute inset-0 h-full w-full pointer-events-none" />;
 }

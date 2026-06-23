@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import FloatingWindow from './FloatingWindow';
 import { Car, GraduationCap, Scissors, ShoppingCart } from 'lucide-react';
 
@@ -51,8 +51,9 @@ const verticals = [
 
 export default function EcosystemSection() {
   return (
-    <section id="ecosystem" className="relative z-10 py-24 sm:py-32 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <section id="ecosystem" className="relative z-20 py-24 sm:py-32 px-4 sm:px-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-[#111827]/20 via-[#1A1F2E]/78 to-[#1A1F2E]" />
+      <div className="relative max-w-7xl mx-auto">
         {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

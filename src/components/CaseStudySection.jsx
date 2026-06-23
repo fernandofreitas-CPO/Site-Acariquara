@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import FloatingWindow from './FloatingWindow';
 import SinalParkShowcase from './SinalParkShowcase';
 import { Database, Globe, Server, Shield, Zap, Layers, ExternalLink, Play } from 'lucide-react';

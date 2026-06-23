@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Menu, X, Terminal } from 'lucide-react';
+import { easeOutExpo, reduceMotionVariant } from '@/lib/motion';
 
 const navLinks = [
   { label: 'Nexus', href: '#hero' },
@@ -12,6 +13,7 @@ const navLinks = [
 export default function Navbar({ onTerminalOpen }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -28,9 +30,9 @@ export default function Navbar({ onTerminalOpen }) {
   return (
     <>
       <motion.nav
-        initial={{ y: -80 }}
+        initial={reduceMotionVariant(shouldReduceMotion, { y: -80 })}
         animate={{ y: 0 }}
-        transition={{ type: 'spring', stiffness: 100, damping: 20 }}
+        transition={{ duration: 0.58, ease: easeOutExpo }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled ? 'glass-strong shadow-lg' : 'bg-transparent'
         }`}
@@ -55,14 +57,14 @@ export default function Navbar({ onTerminalOpen }) {
                 <button
                   key={link.href}
                   onClick={() => scrollTo(link.href)}
-                  className="px-4 py-2 font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
+                  className="px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-slate-100/82 hover:text-cyan-200 transition-colors"
                 >
                   {link.label}
                 </button>
               ))}
               <button
                 onClick={onTerminalOpen}
-                className="ml-3 px-4 py-2 border border-primary/40 text-primary font-mono text-xs uppercase tracking-widest hover:bg-primary/10 transition-all rounded"
+                className="ml-3 px-4 py-2 border border-cyan-200/55 bg-[#08111f]/72 text-cyan-100 font-mono text-xs font-semibold uppercase tracking-widest shadow-[0_10px_28px_-22px_rgba(0,229,255,0.8)] hover:border-lime-200/70 hover:bg-primary/15 hover:text-white transition-all rounded"
               >
                 <span className="flex items-center gap-2">
                   <Terminal className="w-3.5 h-3.5" />
@@ -89,6 +91,7 @@ export default function Navbar({ onTerminalOpen }) {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.24, ease: easeOutExpo }}
             className="fixed inset-0 z-40 bg-obsidian/95 backdrop-blur-xl pt-20 px-6"
           >
             <div className="flex flex-col gap-4">
@@ -96,14 +99,14 @@ export default function Navbar({ onTerminalOpen }) {
                 <button
                   key={link.href}
                   onClick={() => scrollTo(link.href)}
-                  className="py-3 font-mono text-lg uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors text-left border-b border-border/30"
+                  className="py-3 font-mono text-lg font-semibold uppercase tracking-widest text-slate-100/85 hover:text-cyan-200 transition-colors text-left border-b border-border/30"
                 >
                   {link.label}
                 </button>
               ))}
               <button
                 onClick={() => { setMobileOpen(false); onTerminalOpen(); }}
-                className="mt-4 py-3 px-6 border border-primary/40 text-primary font-mono text-sm uppercase tracking-widest hover:bg-primary/10 transition-all rounded text-center"
+                className="mt-4 py-3 px-6 border border-cyan-200/55 bg-[#08111f]/82 text-cyan-100 font-mono text-sm font-semibold uppercase tracking-widest hover:border-lime-200/70 hover:bg-primary/15 hover:text-white transition-all rounded text-center"
               >
                 Iniciar Diagnóstico Técnico
               </button>

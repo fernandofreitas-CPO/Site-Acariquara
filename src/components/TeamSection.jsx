@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import FloatingWindow from './FloatingWindow';
 import { Code2, GitBranch, Shield, X } from 'lucide-react';
 
@@ -23,6 +23,8 @@ const architects = [
     role: 'Senior Engineer',
     focus: 'Backend & Mobile',
     icon: GitBranch,
+    photo: '/team/rafael-simoes.jpeg',
+    photoClassName: 'architect-photo architect-photo-rafael',
     index: '01',
     since: '2022',
     bio: [
@@ -37,6 +39,8 @@ const architects = [
     role: 'Full-Stack Developer',
     focus: 'Security & Infrastructure',
     icon: Code2,
+    photo: '/team/fernando-freitas.jpeg',
+    photoClassName: 'architect-photo architect-photo-fernando',
     index: '02',
     since: '2022',
     bio: [
@@ -51,6 +55,8 @@ const architects = [
     role: 'Software Engineer',
     focus: 'HR Director & DevOps',
     icon: Code2,
+    photo: '/team/thiago-simoes.jpeg',
+    photoClassName: 'architect-photo',
     index: '03',
     since: '2023',
     bio: [
@@ -104,8 +110,16 @@ function BioModal({ person, onClose }) {
 
         {/* header */}
         <div className="flex items-center gap-4 px-6 pt-5 pb-4 border-b border-border/50">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-            <person.icon className="w-5 h-5 text-primary" />
+          <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 overflow-hidden">
+            {person.photo ? (
+              <img
+                src={person.photo}
+                alt={`Foto de ${person.name}`}
+                className={person.photoClassName ?? 'architect-photo'}
+              />
+            ) : (
+              <person.icon className="w-5 h-5 text-primary" />
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-display text-lg text-foreground leading-tight">{person.name}</h3>
@@ -192,8 +206,16 @@ export default function TeamSection() {
                 className="text-center space-y-3 cursor-pointer"
                 onClick={() => setSelected(a)}
               >
-                <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto">
-                  <a.icon className="w-7 h-7 text-primary" />
+                <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto overflow-hidden">
+                  {a.photo ? (
+                    <img
+                      src={a.photo}
+                      alt={`Foto de ${a.name}`}
+                      className={a.photoClassName ?? 'architect-photo'}
+                    />
+                  ) : (
+                    <a.icon className="w-7 h-7 text-primary" />
+                  )}
                 </div>
                 <div>
                   <h3 className="font-display text-base text-foreground">{a.name}</h3>
