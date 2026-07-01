@@ -216,7 +216,7 @@ export default function DigitalTree({ logoUrl }) {
       });
     }
 
-    tree.position.set(1.92, -0.28, 0);
+    tree.position.set(1.58, -0.28, 0);
     tree.scale.setScalar(1.15);
     tree.rotation.y = -0.18;
     scene.add(tree);
@@ -228,7 +228,7 @@ export default function DigitalTree({ logoUrl }) {
       camera.updateProjectionMatrix();
 
       const mobile = clientWidth < 768;
-      tree.position.x = mobile ? 0.28 : 1.92;
+      tree.position.x = mobile ? 0.28 : 1.58;
       tree.position.y = mobile ? -0.38 : -0.28;
       tree.scale.setScalar(mobile ? 0.82 : 1.15);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.6));

@@ -7,7 +7,7 @@ export default function HeroSection({ onTerminalOpen }) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="hero" className="relative min-h-[100dvh] flex items-center overflow-visible">
+    <section id="hero" className="relative min-h-[100dvh] md:min-h-[118dvh] flex items-center md:items-start overflow-visible">
 
       {/* ── Digital Tree Canvas (fills the right half / full bg) ── */}
       <div className="absolute inset-x-0 top-0 h-[128dvh] z-0 pointer-events-none">
@@ -36,7 +36,7 @@ export default function HeroSection({ onTerminalOpen }) {
             transition={{ delay: shouldReduceMotion ? 0 : 0.15, duration: 0.55, ease: easeOutExpo }}
             className="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-cyan-200 mb-5 drop-shadow-[0_0_18px_rgba(0,229,255,0.35)]"
           >
-            // AcariquaraTech — Arquitetura Digital Inteligente
+            // Software, IA e automação em Manaus
           </motion.p>
 
           {/* Headline */}
@@ -46,11 +46,11 @@ export default function HeroSection({ onTerminalOpen }) {
             transition={{ delay: shouldReduceMotion ? 0 : 0.28, duration: 0.82, ease: easeOutExpo }}
             className="font-display text-[2.65rem] sm:text-5xl md:text-6xl leading-[0.98] tracking-tight mb-6 drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)]"
           >
-            <span className="text-foreground">AcariquaraTech cria</span>
+            <span className="text-foreground">Software sob medida</span>
             <br />
-            <span className="text-gradient-hero text-breathe">plataformas de alta performance</span>
+            <span className="text-gradient-hero text-breathe">IA e automação</span>
             <br />
-            <span className="text-foreground">que conectam pessoas e resultados.</span>
+            <span className="text-foreground">para operações mais eficientes.</span>
           </motion.h1>
 
           <motion.p
@@ -59,7 +59,7 @@ export default function HeroSection({ onTerminalOpen }) {
             transition={{ delay: shouldReduceMotion ? 0 : 0.44, duration: 0.64, ease: easeOutExpo }}
             className="text-slate-100/90 max-w-2xl text-base md:text-lg leading-8 tracking-wide mb-8 drop-shadow-[0_2px_16px_rgba(0,0,0,0.35)]"
           >
-            Integramos design, dados e automação para entregar experiências digitais elegantes, rápidas e sem travamento.
+            Desenvolvemos sistemas, agentes de IA, integrações e dashboards para reduzir trabalho manual, conectar dados e melhorar decisões empresariais.
           </motion.p>
 
           <motion.div
@@ -70,19 +70,19 @@ export default function HeroSection({ onTerminalOpen }) {
             className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10"
           >
             <motion.div variants={shouldReduceMotion ? undefined : fadeUp} className="glass-soft bg-[#08101B]/12 border border-white/10 p-5 shadow-[0_12px_30px_-20px_rgba(0,229,255,0.2)]">
-              <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-3">Performance</p>
-              <p className="text-2xl font-semibold text-foreground">+120%</p>
-              <p className="text-xs text-muted-foreground mt-2">Carga e velocidade sem lag.</p>
+              <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-3">Diagnóstico</p>
+              <p className="text-2xl font-semibold text-foreground">Processos</p>
+              <p className="text-xs text-muted-foreground mt-2">Problemas e métricas antes da tecnologia.</p>
             </motion.div>
             <motion.div variants={shouldReduceMotion ? undefined : fadeUp} className="glass-soft bg-[#08101B]/12 border border-white/10 p-5 shadow-[0_12px_30px_-20px_rgba(127,255,0,0.16)]">
-              <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-3">Escalabilidade</p>
-              <p className="text-2xl font-semibold text-foreground">zero limite</p>
-              <p className="text-xs text-muted-foreground mt-2">Infra pronta para crescer com você.</p>
+              <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-3">Engenharia</p>
+              <p className="text-2xl font-semibold text-foreground">Sob medida</p>
+              <p className="text-xs text-muted-foreground mt-2">Arquitetura adequada à operação.</p>
             </motion.div>
             <motion.div variants={shouldReduceMotion ? undefined : fadeUp} className="glass-soft bg-[#08101B]/12 border border-white/10 p-5 shadow-[0_12px_30px_-20px_rgba(0,180,216,0.16)]">
-              <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-3">Suporte</p>
-              <p className="text-2xl font-semibold text-foreground">24/7</p>
-              <p className="text-xs text-muted-foreground mt-2">Operação contínua e atendimento ativo.</p>
+              <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-3">Evidência</p>
+              <p className="text-2xl font-semibold text-foreground">Mensurável</p>
+              <p className="text-xs text-muted-foreground mt-2">Resultados comparados com uma linha de base.</p>
             </motion.div>
           </motion.div>
 

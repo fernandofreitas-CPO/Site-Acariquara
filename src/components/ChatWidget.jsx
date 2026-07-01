@@ -378,7 +378,7 @@ export default function ChatWidget() {
   const [talking, setTalking]   = useState(false);
   const [hBlink, setHBlink]     = useState(false);
   const bottomRef = useRef(null);
-  const wa = "https://wa.me/5511999999999?text=Ol%C3%A1%20AcariquaraTech!";
+  const wa = "https://wa.me/5592984292032?text=Ol%C3%A1%20Acariquara%20Tech%2C%20gostaria%20de%20conversar%20sobre%20um%20projeto.";
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });

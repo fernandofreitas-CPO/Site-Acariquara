@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 
 const PROJECTS = {
-  mobility: ['Sinal Park', 'Prata'],
-  education: ['Plataforma Militar'],
+  mobility: ['Estacionamento Prata'],
+  education: ['Qi Militar'],
   lifestyle: ['Barbeiro', 'Esteticista', 'Salão'],
   ecommerce: ['Aurora', 'Crochedadidi.com.br'],
 };
@@ -26,10 +26,10 @@ const ABOUT_TEXT = `
 ║  ACARIQUARATECH                              ║
 ║  Engenharia de Software com Raízes Profundas ║
 ╠══════════════════════════════════════════════╣
-║  Fundada em Manaus, AM                       ║
-║  Sistemas Ativos: 3                          ║
-║  Linhas de Código: 1.2M+                     ║
-║  Status: Operational                         ║
+║  Atuação: Manaus, Amazonas                   ║
+║  Software, IA, automação e dados             ║
+║  Modelo: soluções empresariais               ║
+║  Status: canal comercial ativo               ║
 ╚══════════════════════════════════════════════╝
 `;
 

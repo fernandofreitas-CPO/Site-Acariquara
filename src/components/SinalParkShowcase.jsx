@@ -138,6 +138,7 @@ export default function SinalParkShowcase({ isOpen, onClose, caseData }) {
                             ref={videoRef}
                             src={active.video}
                             poster={active.img}
+                            preload="metadata"
                             autoPlay
                             muted
                             loop

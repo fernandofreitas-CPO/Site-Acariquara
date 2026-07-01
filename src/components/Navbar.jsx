@@ -4,10 +4,10 @@ import { Menu, X, Terminal } from 'lucide-react';
 import { easeOutExpo, reduceMotionVariant } from '@/lib/motion';
 
 const navLinks = [
-  { label: 'Nexus', href: '#hero' },
-  { label: 'Ecossistema', href: '#ecosystem' },
-  { label: 'Cases', href: '#cases' },
-  { label: 'Arquitetos', href: '#team' },
+  { label: 'Serviços', href: '/servicos/software-sob-medida/' },
+  { label: 'Cases', href: '/cases/estacionamento-prata/' },
+  { label: 'Insights', href: '/insights/' },
+  { label: 'Sobre', href: '/sobre/' },
 ];
 
 export default function Navbar({ onTerminalOpen }) {
@@ -20,12 +20,6 @@ export default function Navbar({ onTerminalOpen }) {
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const scrollTo = (href) => {
-    setMobileOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   return (
     <>
@@ -40,27 +34,29 @@ export default function Navbar({ onTerminalOpen }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <button onClick={() => scrollTo('#hero')} className="flex items-center gap-2.5 group">
+            <a href="/" className="flex items-center gap-2.5 group">
               <img
-                src="/image.png"
+                src="/brand-mark.webp"
+                width="36"
+                height="36"
                 alt="AcariquaraTech Logo"
                 className="w-9 h-9 rounded-lg object-cover"
               />
               <span className="font-display text-sm tracking-tight text-foreground hidden sm:block">
                 AcariquaraTech
               </span>
-            </button>
+            </a>
 
             {/* Desktop nav */}
             <div className="hidden md:flex items-center gap-1">
               {navLinks.map((link) => (
-                <button
+                <a
                   key={link.href}
-                  onClick={() => scrollTo(link.href)}
+                  href={link.href}
                   className="px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-slate-100/82 hover:text-cyan-200 transition-colors"
                 >
                   {link.label}
-                </button>
+                </a>
               ))}
               <button
                 onClick={onTerminalOpen}
@@ -96,13 +92,13 @@ export default function Navbar({ onTerminalOpen }) {
           >
             <div className="flex flex-col gap-4">
               {navLinks.map((link) => (
-                <button
+                <a
                   key={link.href}
-                  onClick={() => scrollTo(link.href)}
+                  href={link.href}
                   className="py-3 font-mono text-lg font-semibold uppercase tracking-widest text-slate-100/85 hover:text-cyan-200 transition-colors text-left border-b border-border/30"
                 >
                   {link.label}
-                </button>
+                </a>
               ))}
               <button
                 onClick={() => { setMobileOpen(false); onTerminalOpen(); }}

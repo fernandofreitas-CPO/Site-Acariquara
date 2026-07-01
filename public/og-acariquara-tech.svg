@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="78%" cy="18%" r="70%">
+      <stop offset="0" stop-color="#00b4d8" stop-opacity=".22"/>
+      <stop offset=".48" stop-color="#1a1f2e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" x2="1">
+      <stop stop-color="#00b4d8" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#8ee9f5" stop-opacity=".75"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="1200" height="630" fill="#1a1f2e"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <circle cx="975" cy="110" r="100" fill="#00b4d8" opacity=".08" filter="url(#soft)"/>
+  <g fill="none" stroke="url(#line)" stroke-width="2">
+    <path d="M820 90L1010 180 922 318 1112 420"/>
+    <path d="M1010 180L1138 94M922 318L744 242 658 390"/>
+    <path d="M922 318L1018 520"/>
+  </g>
+  <g fill="#00b4d8">
+    <circle cx="820" cy="90" r="5"/><circle cx="1010" cy="180" r="7"/><circle cx="922" cy="318" r="6"/><circle cx="1112" cy="420" r="5"/><circle cx="1138" cy="94" r="4"/><circle cx="744" cy="242" r="4"/><circle cx="658" cy="390" r="5"/><circle cx="1018" cy="520" r="4"/>
+  </g>
+  <circle cx="1010" cy="180" r="4" fill="#bef264"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="82" y="110" fill="#8ee9f5" font-size="20" font-weight="700" letter-spacing="4">ACARIQUARA TECH // MANAUS</text>
+    <text x="78" y="260" fill="#f4fbfd" font-size="72" font-weight="900" letter-spacing="-3">Software sob medida.</text>
+    <text x="78" y="342" fill="#f4fbfd" font-size="72" font-weight="900" letter-spacing="-3">IA e automação.</text>
+    <text x="82" y="430" fill="#b7c5cf" font-size="27">Engenharia digital para operações mais eficientes.</text>
+    <text x="82" y="540" fill="#bef264" font-size="18" font-weight="700" letter-spacing="2">ACARIQUARATECH.COM</text>
+  </g>
+</svg>

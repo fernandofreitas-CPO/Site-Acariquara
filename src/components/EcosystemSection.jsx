@@ -10,8 +10,7 @@ const verticals = [
     color: 'text-accent',
     borderColor: 'border-accent/20',
     projects: [
-      { name: 'Sinal Park', desc: 'Controle inteligente de fluxo de estacionamento com monitoramento em tempo real.' },
-      { name: 'Prata', desc: 'Sistema de gestão de transporte e logística urbana.' },
+      { name: 'Estacionamento Prata', desc: 'Gestão de pátio, caixa, mensalistas, convênios, auditoria e operação fiscal.' },
     ],
   },
   {
@@ -21,7 +20,7 @@ const verticals = [
     color: 'text-primary',
     borderColor: 'border-primary/20',
     projects: [
-      { name: 'Plataforma Militar', desc: 'Sistema educacional escalável para formação e treinamento militar.' },
+      { name: 'Qi Militar', desc: 'Plataforma educacional com planos de estudo, conteúdos, avaliações e acompanhamento de progresso.' },
     ],
   },
   {
@@ -109,7 +108,7 @@ export default function EcosystemSection() {
                             {p.desc}
                           </p>
                         </div>
-                        <span className="font-mono text-[10px] text-green-500/80 mt-0.5 shrink-0">● LIVE</span>
+                        <span className="font-mono text-[10px] text-cyan-300/80 mt-0.5 shrink-0">PORTFÓLIO</span>
                       </div>
                     </div>
                   ))}

@@ -12,9 +12,9 @@ const architects = [
     index: '00',
     since: '2021',
     bio: [
-      'Breno é o arquiteto-chefe responsável pela identidade técnica da AcariquaraTech. Com mais de uma década projetando sistemas distribuídos de alta escala, ele desenvolveu uma filosofia única que une a robustez da engenharia clássica à agilidade das stacks modernas.',
-      'Lidera o desenho de toda a arquitetura frontend, definindo padrões de componentes, sistemas de design e estratégias de performance que garantem experiências fluidas mesmo sob carga intensa.',
-      'Fora do código, Breno dedica tempo à mentoria de engenheiros juniores e à documentação de decisões arquiteturais, acreditando que um sistema bem explicado é tão valioso quanto um sistema bem construído.',
+      'Breno atua na arquitetura de software e na definição técnica das interfaces desenvolvidas pela Acariquara Tech.',
+      'Seu trabalho inclui organização de componentes, sistemas de design e decisões de desempenho para produtos digitais.',
+      'Também participa da documentação das decisões de arquitetura e da revisão técnica dos projetos.',
     ],
     tags: ['React', 'System Design', 'TypeScript', 'Architecture'],
   },
@@ -28,9 +28,9 @@ const architects = [
     index: '01',
     since: '2022',
     bio: [
-      'Rafael é a mente por trás das APIs que alimentam os produtos da AcariquaraTech. Especialista em backend de alta performance, ele projeta pipelines de dados capazes de processar milhões de eventos por hora sem sacrificar latência ou consistência.',
-      'No mundo mobile, Rafael transita entre iOS e Android com naturalidade, entregando aplicativos nativos que se comportam como extensões do sistema operacional — rápidos, responsivos e integrados.',
-      'Seu trabalho na integração backend-mobile é um dos pilares que permite à AcariquaraTech operar produtos end-to-end com uma equipe enxuta e altamente eficiente.',
+      'Rafael atua no desenvolvimento de APIs, serviços de backend e integrações usadas nos produtos da Acariquara Tech.',
+      'Também participa de projetos mobile e da conexão entre aplicativos, serviços e bancos de dados.',
+      'Seu foco é manter contratos de integração claros e fluxos de dados consistentes.',
     ],
     tags: ['Node.js', 'Kotlin', 'Swift', 'PostgreSQL'],
   },
@@ -44,9 +44,9 @@ const architects = [
     index: '02',
     since: '2022',
     bio: [
-      'Fernando ocupa o espaço entre o código e a infraestrutura, garantindo que cada linha entregue em produção seja segura, auditável e resiliente. Sua especialidade é construir sistemas que não apenas funcionam — mas que sobrevivem a cenários adversos.',
-      'Com profundo conhecimento em criptografia aplicada e hardening de servidores, Fernando é responsável pela postura de segurança de toda a plataforma, conduzindo pipelines de CI/CD com scan de vulnerabilidades automatizado.',
-      'No lado full-stack, Fernando tem a rara capacidade de mover-se entre frontend e backend sem perder contexto, tornando-o essencial em projetos que exigem visão sistêmica completa.',
+      'Fernando atua entre desenvolvimento full-stack e infraestrutura nos projetos da Acariquara Tech.',
+      'Seu trabalho envolve implantação, revisão de configurações e práticas de segurança adequadas ao escopo de cada sistema.',
+      'Também contribui em tarefas que exigem coordenação entre frontend, backend e ambiente de execução.',
     ],
     tags: ['Security', 'DevOps', 'Docker', 'Terraform'],
   },
@@ -60,9 +60,9 @@ const architects = [
     index: '03',
     since: '2023',
     bio: [
-      'Thiago é um engenheiro com dupla vocação: constrói sistemas e constrói times. Como diretor de RH técnico, ele é responsável por atrair, desenvolver e reter os talentos que compõem a AcariquaraTech.',
-      'No lado DevOps, Thiago projeta e mantém a infraestrutura de observabilidade da empresa, incluindo dashboards de monitoramento, alertas inteligentes e pipelines de deploy que minimizam o tempo entre código aprovado e código em produção.',
-      'Acredita que cultura de engenharia e qualidade de código estão diretamente ligadas, e trabalha ativamente para que os dois evoluam juntos dentro da empresa.',
+      'Thiago atua em engenharia de software, operações e organização interna da equipe.',
+      'Em DevOps, participa da configuração de monitoramento, alertas e fluxos de implantação dos projetos.',
+      'Seu trabalho conecta rotinas de equipe e práticas de entrega de software.',
     ],
     tags: ['DevOps', 'People Ops', 'Kubernetes', 'Monitoring'],
   },
@@ -115,6 +115,8 @@ function BioModal({ person, onClose }) {
               <img
                 src={person.photo}
                 alt={`Foto de ${person.name}`}
+                loading="lazy"
+                decoding="async"
                 className={person.photoClassName ?? 'architect-photo'}
               />
             ) : (
@@ -168,7 +170,7 @@ function BioModal({ person, onClose }) {
         <div className="px-6 py-3 border-t border-border/50 flex items-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
           <span className="font-mono text-[9px] text-muted-foreground/40 tracking-widest uppercase">
-            // status: active · acariquaratech.dev
+            // status: active · acariquaratech.com
           </span>
         </div>
       </motion.div>
@@ -211,6 +213,8 @@ export default function TeamSection() {
                     <img
                       src={a.photo}
                       alt={`Foto de ${a.name}`}
+                      loading="lazy"
+                      decoding="async"
                       className={a.photoClassName ?? 'architect-photo'}
                     />
                   ) : (

@@ -17,7 +17,7 @@ const cases = [
     metrics: {
       modulos: '6',
       perfis_de_acesso: '3',
-      operacao: '24/7',
+      integracoes: 'Fiscal',
     },
     hasShowcase: true,
     previewImg: '/estacionamento.jpeg',
@@ -104,13 +104,13 @@ const cases = [
   },
   {
     id: 'plataforma-militar',
-    name: 'Plataforma Militar',
+    name: 'Qi Militar',
     category: 'Educação',
     desc: 'Plataforma educacional escalável para formação militar com módulos adaptativos, avaliações em tempo real e dashboards de performance.',
     stack: ['React', 'FastAPI', 'SQLAlchemy', 'JWT'],
     db: 'PostgreSQL',
     status: 'Production',
-    deployed: 'AWS Gov',
+    deployed: 'Infraestrutura web',
     metrics: [
       'Alunos cadastrados',
       'Professores cadastrados',
@@ -181,9 +181,9 @@ const cases = [
     desc: 'Plataforma de comércio eletrônico otimizada para conversão com analytics avançados, checkout inteligente e gestão de inventário. Inclui tour em vídeo integrado para demonstrar o fluxo de vendas.',
     stack: ['React', 'Next.js', 'Stripe'],
     db: 'PostgreSQL',
-    status: 'Production',
-    deployed: 'Vercel Edge',
-    metrics: { responsividade: '100%', uptime: '99.95%', latency: '22ms' },
+    status: 'Portfólio',
+    deployed: 'Infraestrutura web',
+    metrics: ['Catálogo', 'Checkout', 'Gestão de estoque', 'Analytics'],
     hasShowcase: true,
     previewImg: '/Captura de tela de 2026-05-14 20-26-01.png',
     previewVideo: '/aurora.mp4',
@@ -324,7 +324,7 @@ export default function CaseStudySection() {
               Projetos em <span className="text-primary">Produção</span>
             </h2>
             <p className="font-body text-muted-foreground max-w-xl text-base leading-relaxed">
-              Sistemas reais, rodando 24/7, com métricas verificáveis.
+              Sistemas reais com escopo, funcionalidades e decisões técnicas documentadas.
             </p>
           </motion.div>
 
@@ -378,6 +378,7 @@ export default function CaseStudySection() {
                             <video
                               src={activeCase.previewVideo}
                               poster={activeCase.previewImg}
+                              preload="metadata"
                               autoPlay
                               muted
                               loop
@@ -388,6 +389,8 @@ export default function CaseStudySection() {
                             <img
                               src={activeCase.previewImg}
                               alt={activeCase.name}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-auto opacity-80 group-hover:opacity-100 transition-opacity duration-300"
                             />
                           )}
@@ -401,7 +404,7 @@ export default function CaseStudySection() {
                           {/* Always visible label */}
                           <div className="absolute top-3 right-3">
                             <span className="px-2 py-1 bg-black/60 rounded font-mono text-[10px] text-green-400 border border-green-500/30">
-                              ● LIVE
+                              VER PROJETO
                             </span>
                           </div>
                         </div>

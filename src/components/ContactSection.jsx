@@ -1,23 +1,22 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { Mail, Phone, ChevronDown, ChevronUp, Zap, Shield, Clock } from 'lucide-react';
+import { Mail, Phone, Zap, Shield, Clock } from 'lucide-react';
 
 const FAQS = [
   {
     q: 'Como solicito um orçamento?',
-    a: 'Envie seu briefing pelo WhatsApp ou email e nossa equipe prepara uma proposta personalizada em até 24 horas úteis.',
+    a: 'Envie o contexto pelo WhatsApp ou email. A equipe prepara uma proposta personalizada após avaliar o processo, os usuários e as integrações.',
   },
   {
     q: 'Vocês integram com sistemas existentes?',
-    a: 'Sim. Desenvolvemos integrações com ERPs, CRMs e plataformas de pagamento com foco absoluto em estabilidade e performance.',
+    a: 'Sim. Avaliamos APIs, permissões, qualidade dos dados e limites de cada ERP, CRM ou plataforma antes de definir a integração.',
   },
   {
     q: 'Qual o prazo para iniciar um projeto?',
-    a: 'Primeiro contato em 1 dia útil. Planejamento iniciado em até 3 dias após aprovação do briefing.',
+    a: 'O prazo é definido após o diagnóstico do escopo e a confirmação da disponibilidade da equipe.',
   },
 ];
 
 export default function ContactSection() {
-  const [openFaq, setOpenFaq] = useState(null);
   const [glowPos, setGlowPos] = useState({ x: 50, y: 50 });
   const sectionRef = useRef(null);
 
@@ -177,7 +176,7 @@ export default function ContactSection() {
             {[
               { icon: Zap, label: 'Soluções em produção', value: '4' },
               { icon: Shield, label: 'Foco empresarial', value: 'B2B' },
-              { icon: Clock, label: 'Suporte', value: '24h' },
+              { icon: Clock, label: 'Atendimento', value: 'Comercial' },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="at-stat-card text-center rounded-2xl p-5 at-border-glow"
                 style={{ background: 'rgba(8,16,28,0.7)', backdropFilter: 'blur(20px)' }}>
@@ -214,7 +213,7 @@ export default function ContactSection() {
                   <p className="text-base text-white/75 font-medium">+55 92 98429-2032</p>
                   <div className="mt-5 flex items-center gap-2">
                     <div style={{ width: 6, height: 6, background: '#fff', borderRadius: '50%', opacity: 0.8 }} />
-                    <span className="text-xs text-white/60">Atendimento imediato</span>
+                    <span className="text-xs text-white/60">Canal comercial</span>
                   </div>
                 </div>
               </a>
@@ -239,7 +238,7 @@ export default function ContactSection() {
                   <p className="text-base text-slate-400">suporte@acariquaratech.com</p>
                   <div className="mt-5 flex items-center gap-2">
                     <div style={{ width: 6, height: 6, background: '#00b4d8', borderRadius: '50%' }} />
-                    <span className="text-xs text-slate-500">Resposta em até 24h</span>
+                    <span className="text-xs text-slate-500">Envie o contexto do projeto</span>
                   </div>
                 </div>
               </a>
@@ -253,21 +252,11 @@ export default function ContactSection() {
                 <h3 className="at-display text-xl font-700 text-white mt-1">Perguntas & Respostas</h3>
               </div>
               <div className="divide-y divide-white/5">
-                {FAQS.map((faq, i) => (
-                  <div key={i} className="at-faq-item border border-transparent cursor-pointer"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}>
-                    <div className="flex items-center justify-between gap-4 p-5">
-                      <p className="text-sm font-500 text-white">{faq.q}</p>
-                      <div className="flex-shrink-0 text-cyan-400 opacity-60">
-                        {openFaq === i ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </div>
-                    </div>
-                    {openFaq === i && (
-                      <div className="px-5 pb-5">
-                        <p className="text-sm text-slate-400 leading-relaxed">{faq.a}</p>
-                      </div>
-                    )}
-                  </div>
+                {FAQS.map((faq) => (
+                  <details key={faq.q} className="at-faq-item border border-transparent p-5">
+                    <summary className="cursor-pointer text-sm font-500 text-white marker:text-cyan-400">{faq.q}</summary>
+                    <p className="pt-4 text-sm text-slate-400 leading-relaxed">{faq.a}</p>
+                  </details>
                 ))}
               </div>
             </div>
@@ -278,7 +267,7 @@ export default function ContactSection() {
             style={{ backdropFilter: 'blur(20px)' }}>
             <div>
               <p className="at-display text-lg font-700 text-white mb-1">Pronto para começar?</p>
-              <p className="text-sm text-slate-400">Nossa equipe responde em menos de 24 horas úteis.</p>
+              <p className="text-sm text-slate-400">Nossa equipe avalia o contexto antes de propor tecnologia e escopo.</p>
             </div>
             <div className="flex gap-3 flex-shrink-0">
               <a href={whatsappLink} target="_blank" rel="noreferrer"

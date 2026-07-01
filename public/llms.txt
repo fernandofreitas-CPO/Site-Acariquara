@@ -1,0 +1,22 @@
+# Acariquara Tech
+
+> Empresa de tecnologia de Manaus que desenvolve software sob medida, inteligência artificial, automação empresarial, dashboards e sites.
+
+Canonical: https://www.acariquaratech.com/
+Contact: contato@acariquaratech.com
+Location: Manaus, Amazonas, Brasil
+Instagram: https://www.instagram.com/acariquaratech/
+
+## Main sections
+
+- https://www.acariquaratech.com/servicos/software-sob-medida/
+- https://www.acariquaratech.com/servicos/inteligencia-artificial/
+- https://www.acariquaratech.com/servicos/automacao-empresarial/
+- https://www.acariquaratech.com/servicos/dashboards-analytics/
+- https://www.acariquaratech.com/cases/estacionamento-prata/
+- https://www.acariquaratech.com/cases/qi-militar/
+- https://www.acariquaratech.com/sobre/
+- https://www.acariquaratech.com/contato/
+- https://www.acariquaratech.com/insights/
+- https://www.acariquaratech.com/privacidade/
+- https://www.acariquaratech.com/termos/
